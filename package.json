@@ -1,0 +1,65 @@
+{
+  "name": "pao-dormido",
+  "version": "0.1.0",
+  "description": "Test what a deploy does to tabs that are already open: load the old build in a browser, swap in the new one, click the links.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guireboko/pao-dormido.git"
+  },
+  "homepage": "https://github.com/guireboko/pao-dormido#readme",
+  "bugs": "https://github.com/guireboko/pao-dormido/issues",
+  "type": "module",
+  "bin": {
+    "pao-dormido": "dist/cli.js"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run build && vitest run",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "chunkloaderror",
+    "version-skew",
+    "deploy",
+    "code-splitting",
+    "dynamic-import",
+    "vite",
+    "webpack",
+    "playwright",
+    "testing",
+    "cli"
+  ],
+  "peerDependencies": {
+    "playwright": ">=1.49"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
