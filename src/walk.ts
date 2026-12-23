@@ -101,7 +101,7 @@ function missingFiles(requests: ServedRequest[]): MissingFile[] {
   for (const { missing, inOld, file, kind, status, gotHtml } of requests) {
     if (!missing || !inOld || file === null || kind === 'document') continue;
     const known = files.get(file);
-    if (!known || known.kind === 'empty') files.set(file, { file, kind: kind === 'empty' ? 'fetch' : kind, status, gotHtml });
+    if (!known || ['fetch', 'prefetch'].includes(known.kind)) files.set(file, { file, kind: kind === 'empty' ? 'fetch' : kind, status, gotHtml });
   }
   return [...files.values()];
 }
@@ -127,8 +127,9 @@ function judge(target: Target, normal: Visit, stale: Visit): LinkResult {
   if (!loaded && !sameUrl) {
     reasons.push(stale.url === target.from ? 'the click does nothing' : `the tab ends on ${stale.url} instead of ${normal.url}`);
   }
-  // A script that is gone but changes nothing on screen is a failed prefetch.
-  const harmful = missing.filter((file) => file.kind !== 'script' || !same);
+  // Code that is gone but changes nothing on screen was fetched ahead of time, for another page.
+  const early = (file: MissingFile): boolean => ['script', 'prefetch'].includes(file.kind) || /\.[cm]?js$/i.test(file.file);
+  const harmful = missing.filter((file) => !same || !early(file));
   if (reasons.length === 0 && harmful.length > 0) {
     reasons.push(same ? 'the page opens with files missing' : 'the page does not show what it showed before the deploy');
   }

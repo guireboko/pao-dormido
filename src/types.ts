@@ -35,7 +35,7 @@ export interface Comparison {
 
 export interface MissingFile {
   file: string;
-  /** What asked for it: script, style, image, font, fetch... */
+  /** What asked for it: script, style, image, font, fetch, prefetch... */
   kind: string;
   status: number;
   /** The server sent an HTML page instead of the file. */

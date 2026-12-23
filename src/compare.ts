@@ -9,6 +9,8 @@ interface Links {
 }
 
 const READABLE = /\.(?:html?|[cm]?js|css|json|webmanifest)$/i;
+/** It changes on every build, and the browser updates it by itself. */
+const SERVICE_WORKER = /(?:^|\/)(?:sw|service-?worker)\.js$/i;
 const looksHashed = (part: string): boolean =>
   /^[\w-]{6,}$/.test(part) && (/\d/.test(part) || (/[a-z]/.test(part) && /[A-Z]/.test(part)));
 
@@ -133,7 +135,7 @@ export function compareBuilds(before: Build, after: Build, keep: string[]): Comp
     if (after.files.has(file)) {
       if (digest(before, file) === digest(after, file)) continue;
       changed = true;
-      if (onDemand.has(file) && /\.(?:[cm]?js|css|json)$/i.test(file)) result.changedInPlace.push(file);
+      if (onDemand.has(file) && !SERVICE_WORKER.test(file) && /\.(?:[cm]?js|css|json)$/i.test(file)) result.changedInPlace.push(file);
       continue;
     }
     changed = true;

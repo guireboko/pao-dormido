@@ -152,6 +152,12 @@ describe('no false alarms', () => {
     expect(links['/x']!.outcome).toBe('works');
   });
 
+  test('a prefetch hint for another page, as Docusaurus adds', async () => {
+    const code = `${PUSH} out.textContent = 'x'; document.head.insertAdjacentHTML('beforeend', '<link rel=prefetch href=/later-1.js><link rel=prefetch href=/later-1.css>');`;
+    const links = await run(folder(clicker(code, { 'later-1.js': '', 'later-1.css': '' })), folder(clicker(code)));
+    expect(links['/x']).toMatchObject({ outcome: 'works', missing: [{ kind: 'prefetch' }, { kind: 'prefetch' }] });
+  });
+
   test('an error that was there before the deploy', async () => {
     const code = `${PUSH} out.textContent = 'x'; throw new Error('old bug');`;
     const links = await run(folder(clicker(code)), folder(clicker(`${code} //`)));

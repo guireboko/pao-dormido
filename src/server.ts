@@ -20,7 +20,7 @@ export interface ServedRequest {
   path: string;
   /** Path inside the build, without the base. `null` when it is outside the base. */
   file: string | null;
-  /** The browser's `Sec-Fetch-Dest`: document, script, style, image, font, or empty for fetch. */
+  /** The browser's `Sec-Fetch-Dest`: document, script, style, image, font, or empty for fetch. `prefetch` for a hint. */
   kind: string;
   status: number;
   /** The path does not exist and the server sent something else, or a 404. */
@@ -79,7 +79,8 @@ export async function serveBuilds(before: Build, after: Build, options: DeployOp
     } catch {
       // Keep it as it came.
     }
-    const kind = String(request.headers['sec-fetch-dest'] ?? 'empty');
+    const purpose = String(request.headers['sec-purpose'] ?? request.headers.purpose ?? '');
+    const kind = purpose.includes('prefetch') ? 'prefetch' : String(request.headers['sec-fetch-dest'] ?? 'empty');
     const file = path.startsWith(base) ? path.slice(base.length) : null;
 
     const send = (status: number, from: Build | null, name: string, extra: Partial<ServedRequest> = {}): void => {
